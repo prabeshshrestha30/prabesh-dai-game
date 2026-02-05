@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prabesh Dai Ko Game (3 Chances)</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --text:#e8eef7;
+      --muted:#9fb0c3;
+      --line:rgba(255,255,255,.10);
+      --accent:#7dd3fc;
+      --card:rgba(255,255,255,.04);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:
+        radial-gradient(900px 500px at 20% 0%, rgba(125,211,252,.16), transparent 60%),
+        radial-gradient(900px 500px at 80% 100%, rgba(52,211,153,.10), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      padding:24px;
+    }
+
+    .app{
+      width:min(620px, 92vw);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:22px 18px 18px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.45);
+      position:relative;
+      overflow:hidden;
+    }
+    .app::before{
+      content:"";
+      position:absolute; inset:-80px;
+      background: radial-gradient(circle at 30% 20%, rgba(125,211,252,.10), transparent 40%),
+                  radial-gradient(circle at 70% 80%, rgba(52,211,153,.08), transparent 40%);
+      filter: blur(18px);
+      pointer-events:none;
+    }
+    .app > *{ position:relative; }
+
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    h1{
+      margin:0;
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:.2px;
+      text-align:center;
+      flex:1;
+    }
+    .pill{
+      display:flex; gap:8px;
+      align-items:center;
+      color:var(--muted);
+      font-size:12px;
+      user-select:none;
+    }
+    .pill button{
+      background:transparent;
+      border:1px solid var(--line);
+      color:var(--muted);
+      border-radius:10px;
+      padding:7px 10px;
+      cursor:pointer;
+      transition:.15s;
+      font-weight:800;
+    }
+    .pill button:hover{ border-color:rgba(125,211,252,.5); color:var(--text) }
+
+    .metaRow{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      padding:10px 12px;
+      border:1px solid var(--line);
+      background:var(--card);
+      border-radius:14px;
+      margin-bottom:12px;
+      color:var(--muted);
+      font-weight:800;
+      font-size:13px;
+    }
+    .metaRow b{ color:var(--text); }
+
+    .panel{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius:16px;
+      padding:14px;
+      min-height:330px;
+    }
+
+    .title{
+      margin:0 0 8px;
+      font-weight:1000;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+    .desc{
+      margin:0 0 12px;
+      color:var(--muted);
+      font-weight:800;
+      font-size:13px;
+      line-height:1.35;
+    }
+
+    .btnRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:center;
+      padding-top:6px;
+    }
+    .btn{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      border-radius:14px;
+      padding:10px 14px;
+      cursor:pointer;
+      font-weight:900;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      transition:.15s;
+      min-width:160px;
+      justify-content:center;
+    }
+    .btn:hover{
+      border-color:rgba(125,211,252,.55);
+      transform: translateY(-1px);
+    }
+    .btn:active{ transform: translateY(0px) scale(.99) }
+    .mini{ font-size:18px; }
+
+    /* RPS arena */
+    .labels{
+      display:flex;
+      justify-content:space-between;
+      padding:6px 10px 0;
+      color:var(--muted);
+      font-weight:900;
+      font-size:13px;
+    }
+    .labels .mid{ opacity:.8; letter-spacing:.6px; }
+    .arena{
+      margin-top:10px;
+      display:flex;
+      justify-content:space-around;
+      gap:12px;
+      align-items:center;
+      padding:10px;
+    }
+    .hand{
+      width:170px;
+      height:170px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      display:grid;
+      place-items:center;
+    }
+    .emoji{
+      font-size:88px;
+      filter: drop-shadow(0 16px 22px rgba(0,0,0,.35));
+      transform-origin:center;
+    }
+    .computer .emoji{ transform: scaleX(-1); }
+
+    /* Shake */
+    .shakePlayer .emoji{ animation: shakePlayer .8s linear; }
+    .shakeComputer .emoji{ animation: shakeComputer .8s linear; }
+    @keyframes shakePlayer{
+      0%{transform: rotate(0deg) translateY(0)}
+      20%{transform: rotate(8deg) translateY(-6px)}
+      40%{transform: rotate(-8deg) translateY(0)}
+      60%{transform: rotate(8deg) translateY(-6px)}
+      80%{transform: rotate(-8deg) translateY(0)}
+      100%{transform: rotate(0deg) translateY(0)}
+    }
+    @keyframes shakeComputer{
+      0%{transform: rotate(0deg) translateY(0) scaleX(-1)}
+      20%{transform: rotate(-8deg) translateY(-6px) scaleX(-1)}
+      40%{transform: rotate(8deg) translateY(0) scaleX(-1)}
+      60%{transform: rotate(-8deg) translateY(-6px) scaleX(-1)}
+      80%{transform: rotate(8deg) translateY(0) scaleX(-1)}
+      100%{transform: rotate(0deg) translateY(0) scaleX(-1)}
+    }
+
+    /* Overlay question */
+    .overlay{
+      position:fixed; inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      background:rgba(0,0,0,.72);
+      backdrop-filter: blur(8px);
+      z-index:9999;
+    }
+    .overlay.show{ display:flex; }
+    .modal{
+      width:min(720px, 92vw);
+      border:1px solid var(--line);
+      border-radius:22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+      box-shadow: 0 30px 90px rgba(0,0,0,.6);
+      padding:22px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .modal::before{
+      content:"";
+      position:absolute; inset:-80px;
+      background: radial-gradient(circle at 30% 20%, rgba(125,211,252,.18), transparent 40%),
+                  radial-gradient(circle at 70% 80%, rgba(52,211,153,.10), transparent 40%);
+      filter: blur(16px);
+      pointer-events:none;
+    }
+    .modal > *{ position:relative; }
+    .qtitle{ margin:0 0 10px; font-size:22px; font-weight:1000; }
+    .qsub{ margin:0 0 16px; color:var(--muted); font-weight:900; }
+    .note{ margin:10px 0 0; color:rgba(159,176,195,.95); font-weight:800; font-size:12px; }
+
+    .smallCenter{
+      text-align:center;
+      color:var(--muted);
+      font-weight:900;
+      margin-top:10px;
+      min-height:18px;
+    }
+    .bigCenter{
+      text-align:center;
+      margin-top:12px;
+      font-weight:1000;
+      letter-spacing:.2px;
+      font-size:16px;
+      min-height:22px;
+    }
+    .bigEmoji{
+      font-size:72px;
+      margin-top:10px;
+      text-align:center;
+      filter: drop-shadow(0 16px 22px rgba(0,0,0,.35));
+    }
+
+    /* Input */
+    textarea{
+      width:min(520px, 100%);
+      min-height:90px;
+      resize:vertical;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      padding:12px 12px;
+      font-size:14px;
+      font-weight:700;
+      outline:none;
+    }
+    textarea:focus{
+      border-color: rgba(125,211,252,.55);
+      box-shadow: 0 0 0 3px rgba(125,211,252,.08);
+    }
+
+    .bubble{
+      margin:10px auto 0;
+      max-width:520px;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      text-align:left;
+      font-weight:800;
+      color:rgba(232,238,247,.96);
+      line-height:1.35;
+      word-break:break-word;
+    }
+    .bubble small{
+      display:block;
+      color:var(--muted);
+      font-weight:900;
+      margin-bottom:6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Start Question Overlay -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h2 class="qtitle">Do you want to play Prabesh Dai ko game?</h2>
+      <p class="qsub">You get only <b>3 chances</b>. No rage quitting 😈</p>
+      <div class="btnRow">
+        <button class="btn" id="startYes"><span class="mini">✅</span> Yes, start</button>
+        <button class="btn" id="startNo"><span class="mini">🏃‍♂️</span> No (scared)</button>
+      </div>
+      <p class="note">Tip: Press “Yes” and suffer peacefully 😂</p>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <div class="top">
+      <div class="pill">
+        <button id="resetBtn" title="Reset everything">Reset</button>
+      </div>
+      <h1>Prabesh Dai Ko Game</h1>
+      <div class="pill">
+        <button id="soundBtn" title="Sound on/off">🔊 Sound</button>
+      </div>
+    </div>
+
+    <div class="metaRow">
+      <div>Opponent: <b>Prabesh Dai</b></div>
+      <div>Chance: <b id="chanceLabel">0/3</b></div>
+      <div>Game: <b id="gameLabel">—</b></div>
+    </div>
+
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <script>
+    const BOT_NAME = "Prabesh Dai";
+    const TOTAL_CHANCES = 3;
+
+    // This is the “result” message you asked for,
+    // but the exact version you wrote had a racial slur, so here's a safe substitute:
+    const RESULT_MESSAGE_SAFE = "Don’t lie, bitch-ass 😭";
+
+    const panel = document.getElementById("panel");
+    const chanceLabel = document.getElementById("chanceLabel");
+    const gameLabel = document.getElementById("gameLabel");
+
+    const startOverlay = document.getElementById("startOverlay");
+    const startYes = document.getElementById("startYes");
+    const startNo = document.getElementById("startNo");
+
+    const resetBtn = document.getElementById("resetBtn");
+    const soundBtn = document.getElementById("soundBtn");
+
+    let soundOn = true;
+    let chance = 0;
+
+    function beep(freq=700, time=0.07){
+      if(!soundOn) return;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = freq;
+      g.gain.value = 0.08;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      setTimeout(()=>{ o.stop(); ctx.close(); }, time*1000);
+    }
+
+    function setMeta(gameName){
+      chanceLabel.textContent = `${chance}/${TOTAL_CHANCES}`;
+      gameLabel.textContent = gameName;
+    }
+
+    function showStartOverlay(){ startOverlay.classList.add("show"); }
+    function hideStartOverlay(){ startOverlay.classList.remove("show"); }
+
+    function resetAll(){
+      chance = 0;
+      setMeta("—");
+      panel.innerHTML = `
+        <h2 class="title">Waiting…</h2>
+        <p class="desc">Answer the question to begin.</p>
+      `;
+      showStartOverlay();
+      beep(520, 0.06);
+    }
+
+    function nextGame(){
+      chance++;
+      if(chance > TOTAL_CHANCES){
+        setMeta("Finished");
+        panel.innerHTML = `
+          <h2 class="title">Game finished ✅</h2>
+          <p class="desc">End. Your <b>3 chances</b> are done. Click <b>Reset</b> to play again.</p>
+          <div class="btnRow">
+            <button class="btn" id="resetBtnInside"><span class="mini">♻️</span> Reset</button>
+          </div>
+        `;
+        document.getElementById("resetBtnInside").addEventListener("click", resetAll);
+        return;
+      }
+
+      // Game order:
+      // 1) RPS (UNCHANGED)
+      // 2) Coin guess (then 🖕 result)
+      // 3) Truth/Lie with typed message + result message + end
+      if(chance === 1) renderRPS();       // unchanged
+      else if(chance === 2) renderCoin(); // updated per request
+      else renderTruthLie();              // updated per request
+    }
+
+    // -------------------------
+    // GAME 1 (UNCHANGED): RPS -> reveal 🖕 then auto move on (NO message)
+    // -------------------------
+    function renderRPS(){
+      setMeta("Rock Paper Scissors");
+      const emojiMap = { rock:"✊", paper:"✋", scissors:"✌️", middle:"🖕" };
+
+      panel.innerHTML = `
+        <h2 class="title">Game 1: Rock Paper Scissors</h2>
+        <p class="desc">Pick your move. After you pick… <b>${BOT_NAME}</b> will reveal a surprise.</p>
+
+        <div class="labels">
+          <span>Player</span>
+          <span class="mid">v/s</span>
+          <span>${BOT_NAME}</span>
+        </div>
+
+        <div class="arena" id="arena">
+          <div class="hand player">
+            <div class="emoji" id="pEmoji">✊</div>
+          </div>
+          <div class="hand computer">
+            <div class="emoji" id="cEmoji">✊</div>
+          </div>
+        </div>
+
+        <div class="btnRow">
+          <button class="btn rpsBtn" data-move="rock"><span class="mini">✊</span> Rock</button>
+          <button class="btn rpsBtn" data-move="paper"><span class="mini">✋</span> Paper</button>
+          <button class="btn rpsBtn" data-move="scissors"><span class="mini">✌️</span> Scissors</button>
+        </div>
+
+        <div class="smallCenter" id="smallText">Choose one…</div>
+      `;
+
+      const arena = document.getElementById("arena");
+      const pEmoji = document.getElementById("pEmoji");
+      const cEmoji = document.getElementById("cEmoji");
+      const smallText = document.getElementById("smallText");
+
+      let locked = false;
+
+      function disableButtons(disabled){
+        document.querySelectorAll(".rpsBtn").forEach(b=>{
+          b.disabled = disabled;
+          b.style.opacity = disabled ? ".55" : "1";
+          b.style.cursor = disabled ? "not-allowed" : "pointer";
+        });
+      }
+
+      function play(move){
+        if(locked) return;
+        locked = true;
+        disableButtons(true);
+
+        pEmoji.textContent = "✊";
+        cEmoji.textContent = "✊";
+
+        arena.classList.remove("shakePlayer","shakeComputer");
+        void arena.offsetWidth;
+        arena.classList.add("shakePlayer","shakeComputer");
+        beep(550, 0.06);
+
+        smallText.textContent = "Shaking…";
+
+        setTimeout(()=>{
+          pEmoji.textContent = emojiMap[move];
+          cEmoji.textContent = emojiMap["middle"];
+          arena.classList.remove("shakePlayer","shakeComputer");
+          smallText.textContent = `${BOT_NAME} revealed 🖕`;
+
+          setTimeout(()=> nextGame(), 900);
+        }, 820);
+      }
+
+      document.querySelectorAll(".rpsBtn").forEach(btn=>{
+        btn.addEventListener("click", ()=> play(btn.dataset.move));
+      });
+    }
+
+    // -------------------------
+    // GAME 2: Coin Guess -> regardless, show 🖕 as result -> auto next
+    // -------------------------
+    function renderCoin(){
+      setMeta("Coin Guess");
+      panel.innerHTML = `
+        <h2 class="title">Game 2: Coin Guess 🪙</h2>
+        <p class="desc">Pick <b>Heads</b> or <b>Tails</b>. Then ${BOT_NAME} reveals the “result”.</p>
+
+        <div class="btnRow">
+          <button class="btn coinBtn" data-pick="heads"><span class="mini">🪙</span> Heads</button>
+          <button class="btn coinBtn" data-pick="tails"><span class="mini">🪙</span> Tails</button>
+        </div>
+
+        <div class="bigEmoji" id="coinEmoji" style="display:none;">🖕</div>
+        <div class="bigCenter" id="coinText"></div>
+        <div class="smallCenter" id="coinSmall">Choose one…</div>
+      `;
+
+      const coinEmoji = document.getElementById("coinEmoji");
+      const coinText = document.getElementById("coinText");
+      const coinSmall = document.getElementById("coinSmall");
+
+      let locked = false;
+
+      function disableButtons(disabled){
+        document.querySelectorAll(".coinBtn").forEach(b=>{
+          b.disabled = disabled;
+          b.style.opacity = disabled ? ".55" : "1";
+          b.style.cursor = disabled ? "not-allowed" : "pointer";
+        });
+      }
+
+      function flip(){
+        return Math.random() < 0.5 ? "heads" : "tails";
+      }
+
+      document.querySelectorAll(".coinBtn").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          if(locked) return;
+          locked = true;
+          disableButtons(true);
+
+          const pick = btn.dataset.pick;
+          const result = flip();
+
+          beep(700, 0.06);
+          coinSmall.textContent = `You picked ${pick.toUpperCase()}… flipping…`;
+
+          setTimeout(()=>{
+            // show the actual flip quickly
+            coinText.textContent = `Coin: ${result.toUpperCase()} ✅`;
+            coinSmall.textContent = `${BOT_NAME} preparing result…`;
+
+            setTimeout(()=>{
+              // result is always middle finger (your request)
+              coinEmoji.style.display = "block";
+              coinText.textContent = `${BOT_NAME} Result: 🖕`;
+              coinSmall.textContent = "Moving to next game…";
+              beep(220, 0.10);
+
+              setTimeout(()=> nextGame(), 900);
+            }, 650);
+          }, 700);
+        });
+      });
+    }
+
+    // -------------------------
+    // GAME 3: Truth/Lie question + player types message + show result message + END
+    // -------------------------
+    function renderTruthLie(){
+      setMeta("Truth or Lie");
+      panel.innerHTML = `
+        <h2 class="title">Game 3: Truth or Lie 🤥</h2>
+        <p class="desc"><b>Question:</b> Did you ever fall in love with your whole heart where you can’t leave a girl?</p>
+
+        <div class="btnRow" style="padding-top:0; margin-top:8px;">
+          <button class="btn tlBtn" data-choice="truth"><span class="mini">✅</span> Truth</button>
+          <button class="btn tlBtn" data-choice="lie"><span class="mini">🤥</span> Lie</button>
+        </div>
+
+        <div style="margin:12px auto 0; max-width:520px;">
+          <textarea id="loveMsg" placeholder="Write your message here (what happened?)..."></textarea>
+        </div>
+
+        <div class="btnRow">
+          <button class="btn" id="submitBtn"><span class="mini">📩</span> Submit</button>
+        </div>
+
+        <div class="bubble" id="preview" style="display:none;">
+          <small>Your message:</small>
+          <div id="previewText"></div>
+        </div>
+
+        <div class="bigEmoji" id="tlEmoji" style="display:none;">🖕</div>
+        <div class="bigCenter" id="tlResult"></div>
+        <div class="smallCenter" id="tlSmall">Pick Truth/Lie + write message, then Submit.</div>
+      `;
+
+      const loveMsg = document.getElementById("loveMsg");
+      const submitBtn = document.getElementById("submitBtn");
+      const tlResult = document.getElementById("tlResult");
+      const tlSmall = document.getElementById("tlSmall");
+      const tlEmoji = document.getElementById("tlEmoji");
+
+      const preview = document.getElementById("preview");
+      const previewText = document.getElementById("previewText");
+
+      let picked = null;
+      let locked = false;
+
+      function disableAll(disabled){
+        document.querySelectorAll(".tlBtn").forEach(b=>{
+          b.disabled = disabled;
+          b.style.opacity = disabled ? ".55" : "1";
+          b.style.cursor = disabled ? "not-allowed" : "pointer";
+        });
+        submitBtn.disabled = disabled;
+        submitBtn.style.opacity = disabled ? ".55" : "1";
+        submitBtn.style.cursor = disabled ? "not-allowed" : "pointer";
+        loveMsg.disabled = disabled;
+        loveMsg.style.opacity = disabled ? ".75" : "1";
+      }
+
+      document.querySelectorAll(".tlBtn").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          if(locked) return;
+          picked = btn.dataset.choice; // truth or lie
+          beep(760, 0.06);
+          tlSmall.textContent = `You picked: ${picked.toUpperCase()} — now write message & Submit.`;
+        });
+      });
+
+      submitBtn.addEventListener("click", ()=>{
+        if(locked) return;
+
+        const msg = (loveMsg.value || "").trim();
+        if(!picked){
+          tlSmall.textContent = "Pick Truth or Lie first 😭";
+          beep(220, 0.10);
+          return;
+        }
+        if(msg.length < 2){
+          tlSmall.textContent = "Write at least a small message 😭";
+          beep(220, 0.10);
+          return;
+        }
+
+        locked = true;
+        disableAll(true);
+
+        preview.style.display = "block";
+        previewText.textContent = msg;
+
+        tlSmall.textContent = "Analyzing your heart… 💀";
+        beep(660, 0.06);
+
+        setTimeout(()=>{
+          // Show the “result message” you wanted (safe version)
+          tlEmoji.style.display = "block";
+          tlResult.textContent = RESULT_MESSAGE_SAFE;
+          tlSmall.textContent = "End… game finished ✅";
+          beep(220, 0.10);
+
+          setTimeout(()=> nextGame(), 1200);
+        }, 900);
+      });
+    }
+
+    // --- controls ---
+    startYes.addEventListener("click", ()=>{
+      hideStartOverlay();
+      beep(760, 0.06);
+      nextGame();
+    });
+
+    startNo.addEventListener("click", ()=>{
+      beep(220, 0.10);
+      alert("Too late. Prabesh Dai already started the game 😈");
+      hideStartOverlay();
+      nextGame();
+    });
+
+    resetBtn.addEventListener("click", resetAll);
+
+    soundBtn.addEventListener("click", ()=>{
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "🔊 Sound" : "🔇 Muted";
+      if(soundOn) beep(760, 0.06);
+    });
+
+    // init
+    resetAll();
+  </script>
+</body>
+</html>
